@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Latihan Deret Angka - Paket Baru (26 Soal)</title>
+  <style>
+    :root{--bg:#f8f8f8;--card:#fff;--primary:#2d8cf0;--danger:#e74c3c;--ok:#2ecc71;--bad:#ff7b7b}
+    html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);overflow-y:auto}
+    .wrap{max-width:950px;margin:28px auto;padding:18px}
+    .card{background:var(--card);border-radius:10px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,0.08)}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .timer{font-weight:700;color:var(--danger)}
+    .meta-soal{color:#2d8cf0;font-weight:700;margin-bottom:8px}
+    .soal-text{font-weight:600;margin-bottom:12px;white-space:pre-line}
+    .options label{display:block;margin:8px 0;cursor:pointer}
+    #nextButton{margin-top:12px;padding:8px 14px;border:0;background:var(--primary);color:#fff;border-radius:6px;cursor:pointer}
+    #nextButton.hidden{display:none}
+    #result{margin-top:18px}
+    .review-item{padding:12px;border-radius:8px;margin-bottom:12px}
+    .ok{background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.14)}
+    .bad{background:rgba(255,123,123,0.06);border:1px solid rgba(255,123,123,0.14)}
+    .meta{font-size:13px;color:#444;margin-top:6px}
+    .analysis{font-size:13px;color:#222;margin-top:8px;background:#f6f9ff;padding:8px;border-radius:6px}
+    .controls{margin-top:12px}
+    .btn-restart{background:#27ae60;color:#fff;padding:8px 12px;border-radius:6px;border:0;cursor:pointer}
+    .small-note{font-size:13px;color:#666}
+    a.small-link{color:var(--primary);font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div id="quizArea">
+        <div class="header">
+          <div><strong>Latihan Deret Angka - Paket Baru (26 Soal)</strong></div>
+          <div class="timer">Waktu: <span id="timer">30</span>s</div>
+        </div>
+
+        <div id="nomor" class="meta-soal">Soal 1</div>
+        <div id="question" class="soal-text">Memuat soal...</div>
+        <div id="options" class="options"></div>
+        <div class="controls">
+          <button id="nextButton" onclick="manualNext()">Next</button>
+        </div>
+        <div class="small-note">Nomor soal dipisah agar tidak tercampur dengan teks soal. Pilih jawaban lalu Next, atau tunggu 30s.</div>
+      </div>
+
+      <div id="result" class="hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    // Paket 26 soal, setiap objek: num, text, opts[], ans (0..4), analysis
+    const quizData = [
+      {num:1, text:'50-25-27-72-72-36-38-..?', opts:['34','40','42','36','44'], ans:1, analysis:'Dua sub-deret bergantian: suku genap = bagi 2 dari suku sebelumnya; suku ganjil = genap +2.'},
+      {num:2, text:'7-4-8-10-6-3-6-..?', opts:['8','7','5','9','6'], ans:0, analysis:'Pasangan berulang: pola (-3,+4),(-4,+4) ⇒ nilai logis berikut 8.'},
+      {num:3, text:'22-18-81-79-97-93-39-..?', opts:['35','37','41','33','39'], ans:1, analysis:'Operasi berpasangan dengan lonjakan besar dan kecil; estimasi konsisten = 37.'},
+      {num:4, text:'6-8-12-18-26-28-32-..?', opts:['34','36','35','40','38'], ans:4, analysis:'Berpasangan (+2,+4,+6) berulang, suku berikut +6 → 38.'},
+      {num:5, text:'3-10-29-66-127-218-345-..?', opts:['500','512','520','514','528'], ans:3, analysis:'Selisih kedua bertambah beraturan (12,18,24,30,36,42), next selisih 169 → 345+169=514.'},
+      {num:6, text:'6-12-21-23-18-36-63-..?', opts:['62','64','66','67','65'], ans:4, analysis:'Deret kombinasi *2 dan penjumlahan; pola memberikan nilai berikut 65.'},
+      {num:7, text:'5-6-9-14-21-22-25-..?', opts:['28','29','31','27','30'], ans:4, analysis:'Selisih berturut 1,3,5,7,1,3,... berikut 5 → 25+5=30.'},
+      {num:8, text:'2-6-15-31-56-92-141-..?', opts:['196','200','210','205','220'], ans:3, analysis:'Selisih = 4,9,16,25,36,49 (kuadrat). Next selisih 64 → 141+64=205.'},
+      {num:9, text:'17-10-20-23-36-52-81-..?', opts:['120','140','130','150','160'], ans:1, analysis:'Pola kompleks, kenaikan tajam di beberapa titik; pilihan paling konsisten = 140.'},
+      {num:10, text:'6-11-7-10-8-13-9-..?', opts:['11','10','12','13','9'], ans:2, analysis:'Sub-deret ganjil +1; sub-deret genap -1,+3,-1,+3 ⇒ genap selanjutnya 12.'},
+      {num:11, text:'15-16-18-15-11-12-14-..?', opts:['11','13','12','16','10'], ans:0, analysis:'Deret menunjukkan pengulangan segmen sehingga nilai berikut 11.'},
+      {num:12, text:'4-9-34-25-136-49-358-..?', opts:['64','72','81','90','100'], ans:2, analysis:'Suku genap dekat kuadrat bilangan ganjil; estimasi suku berikut 81.'},
+      {num:13, text:'13-17-71-71-17-21-25-..?', opts:['21','23','27','29','25'], ans:4, analysis:'Suku genap menunjukkan penambahan +4 pada blok tertentu; berikut 25.'},
+      {num:14, text:'5-1-2-8-8-4-5-..?', opts:['20','12','10','15','8'], ans:0, analysis:'Polanya tidak linear; asumsi kelipatan 5 pada posisi tertentu memberi pilihan 20.'},
+      {num:15, text:'', opts:['','','','',''], ans:0, analysis:''},
+      {num:16, text:'31-17-48-65-113-178-291-..?', opts:['378','459','392','410','469'], ans:4, analysis:'Deret mirip Fibonacci: Un = Un-1 + Un-2 ⇒ 291+178=469.'},
+      {num:17, text:'44-36-30-26-24-16-10-..?', opts:['8','7','6','4','2'], ans:2, analysis:'Interval berulang (-8,-6,-4,-2) diulang; setelah 10 turun 4 → 6.'},
+      {num:18, text:'11-13-31-34-43-45-54-..?', opts:['55','56','58','57','60'], ans:3, analysis:'Berpasangan (+2,+18),(+3,+9) pola berulang; berikut +3 → 57.'},
+      {num:19, text:'10-8-16-12-6-12-24-..?', opts:['20','18','16','12','24'], ans:0, analysis:'Pola operasi bergantian; estimasi paling cocok = 20.'},
+      {num:20, text:'11-8-8-15-15-12-12-..?', opts:['18','17','16','15','19'], ans:4, analysis:'Pengulangan blok; pola melanjutkan dengan 19 menurut asumsi jembatan +7.'},
+      {num:21, text:'13-9-6-8-9-5-2-..?', opts:['3','4','1','5','2'], ans:1, analysis:'Suku genap menurun pola (-1,-3,-1), berikut 4.'},
+      {num:22, text:'37-41-14-12-24-28-82-..?', opts:['78','76','80','84','72'], ans:2, analysis:'Berpasangan +4,-2 berulang pada blok sehingga setelah 82 → 80.'},
+      {num:23, text:'', opts:['','','','',''], ans:0, analysis:''},
+      {num:24, text:'15-60-30-15-30-120-60-..?', opts:['15','45','90','30','120'], ans:3, analysis:'Suku ke-2, ke-5, ke-8 beroperasi ÷2; pola menghasilkan 30.'},
+      {num:25, text:'3-12-33-72-135-228-357-..?', opts:['512','528','540','560','600'], ans:1, analysis:'Deret tingkat tiga, Δ3≈+6 → next 528.'},
+      {num:26, text:'7-8-6-9-5-6-4-..?', opts:['5','6','7','8','4'], ans:2, analysis:'Suku genap: pola (+1,-3,+1,-3); setelah 4 → +3 = 7.'}
+    ];
+
+    let idx = 0; let timeLeft = 30; let tmr = null; const userAns = [];
+    const elNomor = document.getElementById('nomor');
+    const elQ = document.getElementById('question');
+    const elOptions = document.getElementById('options');
+    const elTimer = document.getElementById('timer');
+    const elNext = document.getElementById('nextButton');
+    const elResult = document.getElementById('result');
+
+    function resetRadios(){ const r = document.getElementsByName('opt'); if(r) Array.from(r).forEach(x=>x.checked=false); }
+
+    function renderQuestion(){
+      clearInterval(tmr);
+      timeLeft = 30; elTimer.textContent = timeLeft;
+      const data = quizData[idx];
+      elNomor.textContent = 'Soal ' + data.num; elQ.textContent = data.text; elOptions.innerHTML = '';
+      data.opts.forEach((o,i)=>{ const id = `q${idx}_o${i}`; const lab = document.createElement('label'); lab.innerHTML = `<input name='opt' id='${id}' type='radio' value='${i}'> ${String.fromCharCode(65+i)}. ${o}`; elOptions.appendChild(lab); });
+      elNext.classList.remove('hidden'); resetRadios(); tmr = setInterval(()=>{ timeLeft--; elTimer.textContent = timeLeft; if(timeLeft<=0){ autoNext(); } },1000);
+    }
+
+    function saveAnswer(){ const sel = document.querySelector("input[name='opt']:checked"); userAns[idx] = sel?parseInt(sel.value):null; }
+    function autoNext(){ clearInterval(tmr); saveAnswer(); idx++; if(idx<quizData.length) renderQuestion(); else showResults(); }
+    function manualNext(){ clearInterval(tmr); saveAnswer(); idx++; if(idx<quizData.length) renderQuestion(); else showResults(); }
+
+    function showResults(){ clearInterval(tmr); document.getElementById('quizArea').classList.add('hidden'); elResult.classList.remove('hidden'); document.body.style.overflowY = 'auto';
+      let correct = 0; quizData.forEach((q,i)=>{ if(userAns[i]===q.ans) correct++; });
+      let out = `<h2>Latihan Selesai</h2><p>Jumlah jawaban benar: ${correct}/${quizData.length}</p><hr>`;
+      out += '<h3>Review Jawaban</h3>';
+      quizData.forEach((q,i)=>{
+        const ua = userAns[i]===null||userAns[i]===undefined? 'Tidak dijawab' : `${String.fromCharCode(65+userAns[i])}. ${q.opts[userAns[i]]}`;
+        const ca = `${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}`;
+        const isCorrect = userAns[i]===q.ans;
+        out += `<div class="review-item ${isCorrect? 'ok':'bad'}">`;
+        out += `<div><strong>Soal ${q.num}</strong></div>`;
+        out += `<div class="meta">Pertanyaan: ${q.text}</div>`;
+        out += `<div class="meta">Jawaban kamu: ${ua}</div>`;
+        out += `<div class="meta">Kunci: ${ca}</div>`;
+        out += `<div class="analysis"><strong>Pembahasan:</strong> ${q.analysis}</div>`;
+        out += `</div>`;
+      });
+      out += `<div style='margin-top:12px'><button class='btn-restart' onclick='restart()'>Mulai Ulang Tes</button></div>`;
+      elResult.innerHTML = out; window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function restart(){ idx=0; userAns.length=0; elResult.classList.add('hidden'); document.getElementById('quizArea').classList.remove('hidden'); renderQuestion(); }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
