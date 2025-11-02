@@ -33,7 +33,7 @@
     <div class="card">
       <div id="quizArea">
         <div class="header">
-          <div><strong>Latihan Deret Angka - Paket Baru (26 Soal)</strong></div>
+          <div><strong>Latihan Deret Angka - Paket 3 - 25 Soal </strong></div>
           <div class="timer">Waktu: <span id="timer">30</span>s</div>
         </div>
 
@@ -43,7 +43,6 @@
         <div class="controls">
           <button id="nextButton" onclick="manualNext()">Next</button>
         </div>
-        <div class="small-note">Nomor soal dipisah agar tidak tercampur dengan teks soal. Pilih jawaban lalu Next, atau tunggu 30s.</div>
       </div>
 
       <div id="result" class="hidden"></div>
@@ -51,7 +50,7 @@
   </div>
 
   <script>
-    // Paket 26 soal, setiap objek: num, text, opts[], ans (0..4), analysis
+    // Paket 24 soal, setiap objek: num, text, opts[], ans (0..4), analysis
     const quizData = [
       {num:1, text:'50-25-27-72-72-36-38-..?', opts:['34','40','42','36','44'], ans:1, analysis:'Dua sub-deret bergantian: suku genap = bagi 2 dari suku sebelumnya; suku ganjil = genap +2.'},
       {num:2, text:'7-4-8-10-6-3-6-..?', opts:['8','7','5','9','6'], ans:0, analysis:'Pasangan berulang: pola (-3,+4),(-4,+4) ⇒ nilai logis berikut 8.'},
@@ -67,18 +66,16 @@
       {num:12, text:'4-9-34-25-136-49-358-..?', opts:['64','72','81','90','100'], ans:2, analysis:'Suku genap dekat kuadrat bilangan ganjil; estimasi suku berikut 81.'},
       {num:13, text:'13-17-71-71-17-21-25-..?', opts:['21','23','27','29','25'], ans:4, analysis:'Suku genap menunjukkan penambahan +4 pada blok tertentu; berikut 25.'},
       {num:14, text:'5-1-2-8-8-4-5-..?', opts:['20','12','10','15','8'], ans:0, analysis:'Polanya tidak linear; asumsi kelipatan 5 pada posisi tertentu memberi pilihan 20.'},
-      {num:15, text:'', opts:['','','','',''], ans:0, analysis:''},
-      {num:16, text:'31-17-48-65-113-178-291-..?', opts:['378','459','392','410','469'], ans:4, analysis:'Deret mirip Fibonacci: Un = Un-1 + Un-2 ⇒ 291+178=469.'},
-      {num:17, text:'44-36-30-26-24-16-10-..?', opts:['8','7','6','4','2'], ans:2, analysis:'Interval berulang (-8,-6,-4,-2) diulang; setelah 10 turun 4 → 6.'},
-      {num:18, text:'11-13-31-34-43-45-54-..?', opts:['55','56','58','57','60'], ans:3, analysis:'Berpasangan (+2,+18),(+3,+9) pola berulang; berikut +3 → 57.'},
-      {num:19, text:'10-8-16-12-6-12-24-..?', opts:['20','18','16','12','24'], ans:0, analysis:'Pola operasi bergantian; estimasi paling cocok = 20.'},
-      {num:20, text:'11-8-8-15-15-12-12-..?', opts:['18','17','16','15','19'], ans:4, analysis:'Pengulangan blok; pola melanjutkan dengan 19 menurut asumsi jembatan +7.'},
-      {num:21, text:'13-9-6-8-9-5-2-..?', opts:['3','4','1','5','2'], ans:1, analysis:'Suku genap menurun pola (-1,-3,-1), berikut 4.'},
-      {num:22, text:'37-41-14-12-24-28-82-..?', opts:['78','76','80','84','72'], ans:2, analysis:'Berpasangan +4,-2 berulang pada blok sehingga setelah 82 → 80.'},
-      {num:23, text:'', opts:['','','','',''], ans:0, analysis:''},
-      {num:24, text:'15-60-30-15-30-120-60-..?', opts:['15','45','90','30','120'], ans:3, analysis:'Suku ke-2, ke-5, ke-8 beroperasi ÷2; pola menghasilkan 30.'},
-      {num:25, text:'3-12-33-72-135-228-357-..?', opts:['512','528','540','560','600'], ans:1, analysis:'Deret tingkat tiga, Δ3≈+6 → next 528.'},
-      {num:26, text:'7-8-6-9-5-6-4-..?', opts:['5','6','7','8','4'], ans:2, analysis:'Suku genap: pola (+1,-3,+1,-3); setelah 4 → +3 = 7.'}
+      {num:15, text:'31-17-48-65-113-178-291-..?', opts:['378','459','392','410','469'], ans:4, analysis:'Deret mirip Fibonacci: Un = Un-1 + Un-2 ⇒ 291+178=469.'},
+      {num:16, text:'44-36-30-26-24-16-10-..?', opts:['8','7','6','4','2'], ans:2, analysis:'Interval berulang (-8,-6,-4,-2) diulang; setelah 10 turun 4 → 6.'},
+      {num:17, text:'11-13-31-34-43-45-54-..?', opts:['55','56','58','57','60'], ans:3, analysis:'Berpasangan (+2,+18),(+3,+9) pola berulang; berikut +3 → 57.'},
+      {num:18, text:'10-8-16-12-6-12-24-..?', opts:['20','18','16','12','24'], ans:0, analysis:'Pola operasi bergantian; estimasi paling cocok = 20.'},
+      {num:19, text:'11-8-8-15-15-12-12-..?', opts:['18','17','16','15','19'], ans:4, analysis:'Pengulangan blok; pola melanjutkan dengan 19 menurut asumsi jembatan +7.'},
+      {num:20, text:'13-9-6-8-9-5-2-..?', opts:['3','4','1','5','2'], ans:1, analysis:'Suku genap menurun pola (-1,-3,-1), berikut 4.'},
+      {num:21, text:'37-41-14-12-24-28-82-..?', opts:['78','76','80','84','72'], ans:2, analysis:'Berpasangan +4,-2 berulang pada blok sehingga setelah 82 → 80.'},
+      {num:22, text:'15-60-30-15-30-120-60-..?', opts:['15','45','90','30','120'], ans:3, analysis:'Suku ke-2, ke-5, ke-8 beroperasi ÷2; pola menghasilkan 30.'},
+      {num:23, text:'3-12-33-72-135-228-357-..?', opts:['512','528','540','560','600'], ans:1, analysis:'Deret tingkat tiga, *3≈+6 → next 528.'},
+      {num:24, text:'7-8-6-9-5-6-4-..?', opts:['5','6','7','8','4'], ans:2, analysis:'Suku genap: pola (+1,-3,+1,-3); setelah 4 → +3 = 7.'}
     ];
 
     let idx = 0; let timeLeft = 30; let tmr = null; const userAns = [];
